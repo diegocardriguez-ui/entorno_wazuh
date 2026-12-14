@@ -41,7 +41,7 @@ El laboratorio consta de un despliegue single-node de Wazuh (`v4.7.0`) en conten
    sudo systemctl status wazuh-agent
    ```
 
-   ![Agente activo en Wazuh](evidencias/01-dashboard-agente-activo.png)
+   ![Agente activo en Wazuh](evidencias/agente.png)
 
 ## Escenarios de detección y verificación
 
@@ -50,7 +50,7 @@ El laboratorio consta de un despliegue single-node de Wazuh (`v4.7.0`) en conten
 * **Prueba:** Con el servicio `ssh` activo en la máquina monitorizada, se lanzaron múltiples intentos de conexión con credenciales/usuarios incorrectos (mediante un bucle `for` o `sshpass`).
 * **Verificación:** Revisión en *Security Events* / *Threat Hunting* filtrando por el agente y buscando reglas de autenticación SSH fallida (`5710`–`5712`) y múltiples fallos (`5720`).
 
-![Alertas de autenticación SSH](evidencias/02-ssh-fuerza-bruta.png)
+![Alertas de autenticación SSH](evidencias/primera_prueba.png)
 
 ### 2. Monitorización de integridad de ficheros (FIM)
 * **Objetivo:** Verificar el seguimiento de cambios (creación, modificación y eliminación) sobre ficheros en directorios críticos como `/etc`.
