@@ -1,2 +1,71 @@
-# entorno_wazuh
-guia de instalacion y casos practicos con wazuh
+# Laboratorio SIEM con Wazuh en Docker
+
+Despliegue de una instancia de **Wazuh** mediante Docker Compose, conexión de un agente Linux y validación de reglas de detección y monitorización en tres escenarios prácticos de seguridad.
+
+## Arquitectura y requisitos
+
+El laboratorio consta de un despliegue single-node de Wazuh (`v4.7.0`) en contenedores y un agente Linux conectado para la recolección de eventos y telemetría:
+
+* **Componentes:** Wazuh Manager, Wazuh Indexer, Wazuh Dashboard y agente Wazuh en Linux.
+* **Recursos recomendados:** 4 núcleos de CPU, 8 GB de RAM y 50 GB de espacio libre en disco.
+* **Software:** Docker Engine (20.10+), Docker Compose v2 y Git.
+* **Puertos habituales:** `443` (o `8443` si se reasigna), `1514` (comunicación de agentes), `1515` (registro) y `9200` (Indexer).
+
+## Despliegue paso a paso
+
+1. **Clonar el repositorio oficial de Wazuh (`v4.7.0`) y entrar en `single-node`:**
+   ```bash
+   git clone [https://github.com/wazuh/wazuh-docker.git](https://github.com/wazuh/wazuh-docker.git) -b v4.7.0
+   cd wazuh-docker/single-node
+   ```
+
+2. **Generar los certificados TLS:**
+   ```bash
+   docker compose -f generate-indexer-certs.yml run --rm generator
+   ```
+
+3. **Arrancar los servicios en segundo plano y comprobar su estado:**
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+
+   > Si el puerto `443` ya está en uso, puede cambiarse el mapeo en `docker-compose.yml` (por ejemplo, a `8443:5601`) y acceder en `https://localhost:8443`, aceptando el certificado autofirmado en el navegador.
+
+4. **Instalar y activar el agente en la máquina Linux:**
+   Desde el Dashboard (*Agents → Deploy new agent*), se genera el comando con la IP del servidor Wazuh y se instala el paquete `.deb` correspondiente. Tras instalarlo, se habilita y arranca el servicio:
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl enable wazuh-agent
+   sudo systemctl start wazuh-agent
+   sudo systemctl status wazuh-agent
+   ```
+
+   ![Agente activo en Wazuh](evidencias/01-dashboard-agente-activo.png)
+
+## Escenarios de detección y verificación
+
+### 1. Intentos fallidos de autenticación SSH (fuerza bruta)
+* **Objetivo:** Comprobar la detección de múltiples accesos fallidos por SSH y la generación de alertas de seguridad.
+* **Prueba:** Con el servicio `ssh` activo en la máquina monitorizada, se lanzaron múltiples intentos de conexión con credenciales/usuarios incorrectos (mediante un bucle `for` o `sshpass`).
+* **Verificación:** Revisión en *Security Events* / *Threat Hunting* filtrando por el agente y buscando reglas de autenticación SSH fallida (`5710`–`5712`) y múltiples fallos (`5720`).
+
+![Alertas de autenticación SSH](evidencias/02-ssh-fuerza-bruta.png)
+
+### 2. Monitorización de integridad de ficheros (FIM)
+* **Objetivo:** Verificar el seguimiento de cambios (creación, modificación y eliminación) sobre ficheros en directorios críticos como `/etc`.
+* **Prueba:** Revisión de la sección `<syscheck>` en `/var/ossec/etc/ossec.conf`, creación/modificación/eliminación de `/etc/wazuh_test_fim.txt` y pruebas con reinicio del agente y ajuste de opciones en `/var/ossec/etc/ossec.conf` (`realtimes="yes"` y `report_changes="yes"`).
+* **Observaciones y limitación encontrada:** Durante la prueba no se reflejaron los cambios del fichero en el Dashboard como se esperaba tras el reinicio del servicio, quedando pendiente revisar los logs del agente (`ossec.log`) y el ciclo de escaneo para depurar la causa.
+
+
+## Comandos útiles de operación
+
+| Acción | Comando |
+| :--- | :--- |
+| Estado de contenedores | `docker compose ps` |
+| Logs en tiempo real | `docker compose logs -f` |
+| Detener entorno | `docker compose down` |
+| Reiniciar entorno | `docker compose restart` |
+| Shell en el Manager | `docker exec -it single-node-wazuh.manager-1 bash` |
+| Alertas en tiempo real (CLI) | `sudo tail -f /var/ossec/logs/alerts/alerts.json` |
+| Estado / reinicio del agente | `sudo systemctl status wazuh-agent` / `sudo systemctl restart wazuh-agent` |
