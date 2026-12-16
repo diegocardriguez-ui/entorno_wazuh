@@ -54,8 +54,11 @@ El laboratorio consta de un despliegue single-node de Wazuh (`v4.7.0`) en conten
 
 ### 2. Monitorización de integridad de ficheros (FIM)
 * **Objetivo:** Verificar el seguimiento de cambios (creación, modificación y eliminación) sobre ficheros en directorios críticos como `/etc`.
-* **Prueba:** Revisión de la sección `<syscheck>` en `/var/ossec/etc/ossec.conf`, creación/modificación/eliminación de `/etc/wazuh_test_fim.txt` y pruebas con reinicio del agente y ajuste de opciones en `/var/ossec/etc/ossec.conf` (`realtimes="yes"` y `report_changes="yes"`).
-* **Observaciones y limitación encontrada:** Durante la prueba no se reflejaron los cambios del fichero en el Dashboard como se esperaba tras el reinicio del servicio, quedando pendiente revisar los logs del agente (`ossec.log`) y el ciclo de escaneo para depurar la causa.
+* **Prueba:** creación/modificación/eliminación de `/etc/wazuh_test_fim.txt` y pruebas con reinicio remoto del agente desde el contenedo de wazuh manager con exec -it <nombre_contenedor_manager> /var/ossec/bin/agent_control -r -u <ID_AGENTE>.
+* **Verificación:** Revisión en Integrity Monitoring (FIM: Recent events) filtrando por el agente y la ruta /etc/wazuh_test.txt, comprobando los eventos de creación (added, regla 554), modificación (modified, regla 550) y eliminación (deleted, regla 553) junto con su marca de tiempo.
+
+![Alertas de gestion de archivos](evidencias/segunda_prueba.png)
+
 
 
 ## Comandos útiles de operación
