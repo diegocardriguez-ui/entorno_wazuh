@@ -54,13 +54,19 @@ El laboratorio consta de un despliegue single-node de Wazuh (`v4.7.0`) en conten
 
 ### 2. Monitorización de integridad de ficheros (FIM)
 * **Objetivo:** Verificar el seguimiento de cambios (creación, modificación y eliminación) sobre ficheros en directorios críticos como `/etc`.
-* **Prueba:** creación/modificación/eliminación de `/etc/wazuh_test_fim.txt` y pruebas con reinicio remoto del agente desde el contenedo de wazuh manager con `exec -it <nombre_contenedor_manager> /var/ossec/bin/agent_control -r -u <ID_AGENTE>`.
-* **Verificación:** Revisión en Integrity Monitoring (FIM: Recent events) filtrando por el agente y la ruta /etc/wazuh_test.txt, comprobando los eventos de creación (added, regla 554), modificación (modified, regla 550) y eliminación (deleted, regla 553) junto con su marca de tiempo.
+* **Prueba:** creación/modificación/eliminación de `/etc/wazuh_test.txt` y pruebas con reinicio remoto del agente desde el contenedo de wazuh manager con `exec -it <nombre_contenedor_manager> /var/ossec/bin/agent_control -r -u <ID_AGENTE>`.
+* **Verificación:** Revisión en Integrity Monitoring (FIM: Recent events) filtrando por el agente y la `ruta /etc/wazuh_test.txt`, comprobando los eventos de creación (added, regla 554), modificación (modified, regla 550) y eliminación (deleted, regla 553) junto con su marca de tiempo.
 
 ![Alertas de gestion de archivos](evidencias/segunda_prueba.png)
 
-
-
+### 3. Detección de usuario añadido al grupo sudoers 
+* **Objetivo:** Verificar la detección de cambios en cuentas y privilegios del sistema al crear un usuario y añadirlo al grupo `sudo`.
+* **Prueba:** Creación de `usuario_prueba_wazuh` con `useradd -m`, incorporación al grupo `sudo` con `usermod -aG sudo` y posterior limpieza del usuario de prueba.
+* **Verificación:** Revisión en *Integrity Monitoring* filtrando por el agente y los ficheros afectados, comprobando los eventos `modified` (regla `550`, nivel `7` — *Integrity checksum changed.*) sobre `/etc/group`, `/etc/passwd-` y `/etc/subuid-`.
+* **creacion del usuario y subida de privilegios**
+* ![Alertas de gestion de archivos](evidencias/tercera_prueba1.png)
+* **Eliminacion del usuario**
+* ![Alertas de gestion de archivos](evidencias/tercera_prueba2.png)
 ## Comandos útiles de operación
 
 | Acción | Comando |
