@@ -64,9 +64,9 @@ El laboratorio consta de un despliegue single-node de Wazuh (`v4.7.0`) en conten
 * **Prueba:** Creación de `usuario_prueba_wazuh` con `useradd -m`, incorporación al grupo `sudo` con `usermod -aG sudo` y posterior limpieza del usuario de prueba.
 * **Verificación:** Revisión en *Integrity Monitoring* filtrando por el agente y los ficheros afectados, comprobando los eventos `modified` (regla `550`, nivel `7` — *Integrity checksum changed.*) sobre `/etc/group`, `/etc/passwd-` y `/etc/subuid-`.
 * **creacion del usuario y subida de privilegios**
-* ![Alertas de gestion de archivos](evidencias/tercera_prueba1.png)
+ ![Alertas de gestion de archivos](evidencias/tercera_prueba1.png)
 * **Eliminacion del usuario**
-* ![Alertas de gestion de archivos](evidencias/tercera_prueba2.png)
+ ![Alertas de gestion de archivos](evidencias/tercera_prueba2.png)
 ## Comandos útiles de operación
 
 | Acción | Comando |
